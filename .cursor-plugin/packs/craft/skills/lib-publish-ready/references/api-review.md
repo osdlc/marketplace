@@ -1,8 +1,8 @@
 # API review
 
 How the audit builds the API inventory, and how the owner reviews it in the `api-review` step
-of [process](process.md). The ecosystem file says where the public API is
-([rust](rust.md), [npm](npm.md)).
+of [process](process.md). The [language addition](languages/README.md) says where the
+public API is.
 
 ## Inventory
 
@@ -44,13 +44,16 @@ gate can pass.
 - They import the package by its name only, never a source path.
 - The test suite type-checks and runs them.
 - The README and docs take their snippets from those files.
-- The ecosystem file says where they live and how they run.
+- The language addition says where they live and how they run.
 
 ## Review surface
 
-Present the inventory to the owner as one page, for example a `/parley` document with id
-`<package>-api-review`, saved as `<id>.json`. Hang each API owner question and the sign-off
-question on that page. Check the page with `parley check` before you hand it over.
+Present the inventory to the owner as one page, for example a
+the `parley` skill of the parley plugin document with id `<package>-api-review`, saved as
+`<id>.json`. Hang each API owner question and the sign-off question on that page. Check the page
+with `parley check` before you hand it over.
+
+If parley cannot run, write the same inventory as a markdown page.
 
 Each API block on the page must make sense to a reader who does not remember the library, and
 must show what the source says. The doc comment and signature are verbatim. "What it does" is
@@ -64,8 +67,8 @@ the reviewer's plain summary.
 3. Take every claim from the source, never from the item's name. Read the code.
 4. Put review notes, such as flags and caveats, after the parts.
 
-In `/parley`, use one `annotated-text` block per source file or group. The block text holds
-the doc comments and signatures. Each item is one step:
+In the `parley` skill of the parley plugin, use one `annotated-text` block per source file or
+group. The block text holds the doc comments and signatures. Each item is one step:
 
 | Step field | Holds |
 |---|---|
@@ -89,22 +92,24 @@ the doc comments and signatures. Each item is one step:
 markers (`/** */`, `///`, `//!`). Do not shorten, reword or correct it. The reader has to see it
 as the consumer sees it.
 
-**No doc comment.** Show the gap in the comment's place with the exact string `NO DOC COMMENT`,
-and set the `undocumented` flag. For a class, interface or struct, copy the comments its members
-have and mark the members that have none. Do not write a substitute comment. The plain line goes
-under What it does. In `/parley`, also put the gap in the step's `warnings`.
+**No doc comment.** Show the gap in the comment's place with the exact string `NO DOC COMMENT`, and
+set the `undocumented` flag. For a class, interface or struct, copy the comments its members have
+and mark the members that have none. Do not write a substitute comment. The plain line goes under
+What it does. In the `parley` skill of the parley plugin, also put the gap in the step's
+`warnings`.
 
 **Thin or wrong doc comment.** Still copy it unedited. Set the `doc-gap` flag, say in the entry
 what is missing or wrong, and put it in the step's `warnings`.
 
-**Links.** Link the lines from the start of the doc comment, or of the signature when there is
-none, to the end of the item, at the audited commit. In `/parley` set the step's `source` with
-`uri` and `range`, and the document `repo` with the remote and the commit, so the page shows the
-file-viewer link and, when the repo is set, the GitHub link. The `range` counts lines from 0 and
-its end is exclusive: lines 25 to 62 are start line 24 and end line 62, character 0 on both.
-Give the GitHub link, `https://github.com/<owner>/<repo>/blob/<commit>/<path>#L<start>-L<end>`,
-only when the audited commit is pushed. Otherwise omit it and keep the local source link. When
-the package already sits in its home repo on a branch, add a link there too.
+**Links.** Link the lines from the start of the doc comment, or of the signature when there is none,
+to the end of the item, at the audited commit. In the `parley` skill of the parley plugin set the
+step's `source` with `uri` and `range`, and the document `repo` with the remote and the commit, so
+the page shows the file-viewer link and, when the repo is set, the GitHub link. The `range` counts
+lines from 0 and its end is exclusive: lines 25 to 62 are start line 24 and end line 62, character 0
+on both. Give the GitHub link,
+`https://github.com/<owner>/<repo>/blob/<commit>/<path>#L<start>-L<end>`, only when the audited
+commit is pushed. Otherwise omit it and keep the local source link. When the package already sits in
+its home repo on a branch, add a link there too.
 
 **Examples.** A written example does not satisfy row Q8, which needs runnable example files that
 the test suite runs. An item with no example file keeps the `no-example` flag. Write an example
@@ -124,7 +129,7 @@ Find the twin:
 
 1. Read the package's README and manifest description for "twin", "port" or "peer of".
 2. Look for the same name in the other language's package folders, and for a name with the
-   other ecosystem's scope.
+   other language's registry scope.
 3. The owner's library roster, if the project keeps one.
 4. No twin found in these places: Q24 is n/a, and the Rows evidence says where you looked.
 
@@ -136,7 +141,8 @@ Check the twin:
 2. Data-driven behaviour: find the fixture (a conformance or case file). Both test suites must
    read the same file, or a copy pinned to a named twin version that a test or CI job checks
    against that version. Two hand-kept copies of the cases fail the row.
-3. Versions: unequal major.minor between the twins is a gap. The rule and the patch handling
+3. Versions: the home's own twin version rule applies where it states one. With none,
+   unequal major.minor between the twins is a gap. The default rule and the patch handling
    are in [version-replay](version-replay.md#twins). The aligned twin's CHANGELOG line is in
    [changelog](changelog.md).
 4. Each CHANGELOG names the twin version it matches, in the entry for the version.
