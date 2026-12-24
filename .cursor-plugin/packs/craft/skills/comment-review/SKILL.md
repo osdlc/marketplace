@@ -30,13 +30,12 @@ Usage:
 ## The rules
 
 Every judgement applies the rules below. They live in [comment-rubric](../../references/comment-rubric.md), a craft reference shared
-with the review rubric, so `pr-review` applies the same rules to
-the comments in a diff; the judging agents and the workflow script read that file.
+with the review rubric, so `code-review` applies the same rules to the comments in a diff; the judging agents and the workflow script read that file.
 
 The rules a comment is judged by: where a fact belongs, what earns an inline comment, how a kept
 comment reads, and when a comment is a duplicate of something with a better home.
 `/comment-review` applies them as verdicts; the shared review rubric, embedded by
-`/pr-review`, applies them to the comments in a diff.
+`/code-review`, applies them to the comments in a diff.
 
 ### The expression ladder
 

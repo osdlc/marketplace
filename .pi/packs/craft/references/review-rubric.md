@@ -232,7 +232,7 @@ Comments are judged by the rules `comment-review` applies as verdicts:
 The rules a comment is judged by: where a fact belongs, what earns an inline comment, how a kept
 comment reads, and when a comment is a duplicate of something with a better home.
 `/skill:craft-comment-review` applies them as verdicts; the shared review rubric, embedded by
-`/skill:craft-pr-review`, applies them to the comments in a diff.
+`/skill:craft-code-review`, applies them to the comments in a diff.
 
 ### The expression ladder
 
