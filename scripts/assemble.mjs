@@ -143,6 +143,8 @@ function inspect(plugin, entry, root) {
   for (const h of HARNESSES) {
     const pack = join(root, h.packs, plugin)
     if (!existsSync(pack)) throw new Error(`no ${h.name} pack`)
+    // Codex leaves links out of an install without an error, and a Windows clone turns them into text
+    // files, so a pack holds real files only. See "Why the packs hold copies" in README.md.
     const link = readdirSync(pack, { recursive: true, withFileTypes: true }).find((f) =>
       f.isSymbolicLink(),
     )
