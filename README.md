@@ -84,6 +84,20 @@ into it, keep both entries in `plugins.json`, and run the script again.
 [CHANGELOG.md](./CHANGELOG.md) is `sdlc`'s changelog. The other plugins keep theirs in their own
 repositories.
 
+### Why the packs hold copies
+
+The same file is in each harness's pack, four times over. The packs do not share one copy through
+symbolic links, because not every install follows them
+([#3](https://github.com/osdlc/marketplace/issues/3)):
+
+- Codex leaves every link out of the installed plugin and reports no error.
+- Git for Windows writes a link as a text file that holds the target's path, unless
+  `core.symlinks` is on.
+
+Claude Code and Pi do follow links to other files in this repository. Git already stores identical
+files once, so links would shrink a checkout but not a clone's download. `scripts/assemble.mjs`
+rejects a pack that has a link.
+
 ## License
 
 Each plugin has its own license, named in its `plugin.json` and in the table above. The rest of
