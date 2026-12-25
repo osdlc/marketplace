@@ -6,7 +6,7 @@
   },
   "parley": {
     "repository": "osdlc/parley",
-    "commit": "9551fbc0c93c8054a84c0f0254b8d9fcc069c2d6"
+    "commit": "946081ba0b87869325c4c4451d4aed99031ef9bb"
   },
   "sdlc": {
     "publishedBy": "sksizer/dev"
