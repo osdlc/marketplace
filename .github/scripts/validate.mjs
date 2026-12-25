@@ -15,7 +15,7 @@
 //     so nothing checks these before here);
 //   - every .mjs script parses (`node --check`);
 //   - the bundled sdlc CLI starts under plain Node and reports the version
-//     the marketplace names for sdlc;
+//     sdlc's plugin.json names;
 //   - LICENSE exists and CHANGELOG.md, which is sdlc's, has a section for that
 //     version.
 import { spawnSync } from 'node:child_process'
@@ -79,9 +79,6 @@ for (const h of harnesses) {
       if (source?.replace(/^\.\//, '') !== want)
         fail(`${h.market}: ${p.name} source is ${JSON.stringify(source)}, expected ./${want}`)
     }
-    if (h.name === 'claude') {
-      sdlcVersion = (market?.plugins ?? []).find((p) => p.name === 'sdlc')?.version
-    }
   }
 }
 if (!plugins || plugins.length === 0) fail('no plugins listed in the Claude marketplace')
@@ -108,6 +105,7 @@ for (const h of harnesses) {
             `${pack}/${h.manifest}: name is ${JSON.stringify(manifest.name)}, expected ${plugin}`,
           )
         if (typeof manifest.version !== 'string') fail(`${pack}/${h.manifest}: no version`)
+        else if (h.name === 'claude' && plugin === 'sdlc') sdlcVersion = manifest.version
       }
       if (manifest.license === 'UNLICENSED') fail(`${pack}/${h.manifest}: license is UNLICENSED`)
     }
@@ -155,14 +153,15 @@ for (const script of walk(root)) {
 }
 
 if (sdlcVersion === undefined) {
-  fail('the Claude marketplace lists no sdlc version')
+  fail("no sdlc version in the Claude pack's plugin.json")
 } else {
   const r = spawnSync(
     process.execPath,
     [join(root, '.claude-plugin/packs/sdlc/cli/sdlc.js'), '--version'],
     { encoding: 'utf8' },
   )
-  const reported = r.stdout.trim()
+  // `sdlc 1.2.3` (older releases print the bare `1.2.3`): the version is the last word.
+  const reported = r.stdout.trim().split(/\s+/).at(-1) ?? ''
   if (r.status !== 0 || reported !== sdlcVersion) {
     fail(
       `sdlc --version reported ${JSON.stringify(reported)} (exit ${r.status}), expected ${sdlcVersion}`,

@@ -1,8 +1,8 @@
 # Tags each plugin's release when its pull request merges.
 #
-# On every push to main it reads the plugins and versions from the Claude
-# marketplace manifest and creates an annotated tag, <plugin>--v<version>, on
-# the pushed commit for each one that has none. Claude Code resolves the version
+# On every push to main it reads each plugin's name and version from its
+# Claude pack and creates an annotated tag, <plugin>--v<version>, on the
+# pushed commit for each one that has none. Claude Code resolves the version
 # range of a plugin dependency against tags of that form.
 #
 # sdlc also gets the tag v<version>, because projects pin the marketplace to it.
@@ -29,9 +29,8 @@ jobs:
       - name: Tag the releases
         run: |
           set -euo pipefail
-          tags=$(jq -r '.plugins[]
-            | "\(.name)--v\(.version)", (select(.name == "sdlc") | "v\(.version)")' \
-            .claude-plugin/marketplace.json)
+          tags=$(jq -r '"\(.name)--v\(.version)", (select(.name == "sdlc") | "v\(.version)")' \
+            .claude-plugin/packs/*/.claude-plugin/plugin.json)
           existing=$(git ls-remote --tags origin)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
