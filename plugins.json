@@ -1,0 +1,19 @@
+{
+  "craft": {
+    "repository": "osdlc/skills",
+    "tag": "craft/v0.10.0",
+    "sha256": "c20c53f836be49bb79bd5ce2b54e9b750177cb58f5c37d5ca701031c2dc538e8"
+  },
+  "parley": {
+    "repository": "osdlc/parley",
+    "commit": "ab9c205f288e91927c7890f9967d275b16a21c7b"
+  },
+  "sdlc": {
+    "publishedBy": "sksizer/dev"
+  },
+  "skillwright": {
+    "repository": "osdlc/skillwright",
+    "commit": "2bea7d679c1ce05f38f9ddee0acac9e63e11c8a9",
+    "path": "plugin/dist/osdlc"
+  }
+}

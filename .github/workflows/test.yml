@@ -1,7 +1,6 @@
-# Validates the published plugin packs on every pull request and push to main.
-# Generated: this file is written by sksizer/dev's
-# scripts/sdlc-mirror/assemble.ts on each release, so edit
-# scripts/sdlc-mirror/templates/marketplace/github/ there, not here.
+# Checks the marketplace on every pull request and push to main: the packs and
+# manifests are exactly what plugins.json describes, and they pass
+# .github/scripts/validate.mjs.
 name: test
 
 on:
@@ -21,5 +20,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test the scripts
+        run: node --test 'scripts/tests/*.test.mjs'
+      - name: Assemble the releases that plugins.json lists
+        run: node scripts/assemble.mjs
+      - name: Compare with the committed packs
+        run: |
+          git add -A
+          if ! git diff --cached --quiet; then
+            git diff --cached --stat | tail -20
+            echo "::error::The packs are not what plugins.json describes. Run node scripts/assemble.mjs and commit the result."
+            exit 1
+          fi
       - name: Validate the published plugin packs
         run: node .github/scripts/validate.mjs

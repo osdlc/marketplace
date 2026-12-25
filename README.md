@@ -1,37 +1,16 @@
-<!--
-Written by the sdlc release from sksizer/dev
-(scripts/sdlc-mirror/templates/marketplace/README.md). An edit made here is replaced by the next
-release; edit it in sksizer/dev.
--->
-
 # osdlc marketplace
 
-This repository is a plugin marketplace for Claude Code, Codex, Cursor and Pi. It publishes three
-plugins, `sdlc`, `craft` and `parley`.
+This repository is a plugin marketplace for Claude Code, Codex, Cursor and Pi. Every osdlc plugin
+is published here, as `<plugin>@osdlc`.
 
-It is generated and publish-only. Nothing here is edited by hand. `sdlc` is developed in
-[sksizer/dev](https://github.com/sksizer/dev) and [osdlc/osdlc](https://github.com/osdlc/osdlc),
-`craft` in [osdlc/skills](https://github.com/osdlc/skills), and `parley` in
-[osdlc/parley](https://github.com/osdlc/parley). A release of one plugin replaces that plugin's
-packs and leaves the others alone. Open issues and pull requests in osdlc/osdlc for `sdlc`, in
-osdlc/skills for `craft` and in osdlc/parley for `parley`.
+| Plugin | What it is | Developed in | License |
+| --- | --- | --- | --- |
+| `craft` | Portable skills for the software development lifecycle. Some use `parley`. | [osdlc/skills](https://github.com/osdlc/skills) | Apache-2.0 with an AI-training restriction |
+| `parley` | Review pages for agent work: serve a document, and read the reviewer's answers back. | [osdlc/parley](https://github.com/osdlc/parley) | MIT OR Apache-2.0 |
+| `sdlc` | CLI and plugin that capture the work of building software as markdown files, and run it through its lifecycle. | sksizer/dev | Apache-2.0 with an AI-training restriction |
+| `skillwright` | Skills for the skillwright CLI, which builds skills for several agents from one source. | [osdlc/skillwright](https://github.com/osdlc/skillwright) | MIT OR Apache-2.0 |
 
-- `sdlc` (CLI and plugin): captures the work of building software, such as roadmaps, milestones
-  and tasks, as markdown files with schema-checked frontmatter. It runs the workflows that move
-  that work through its lifecycle.
-- `craft` (plugin): portable skills for the software development lifecycle, with no scripts.
-  `craft` works without `sdlc`, so you can install either plugin or both.
-- `parley` (plugin): review pages for agent work. The agent writes a plan, a diff or a design
-  question as a page, you comment and answer in the browser, and the agent reads your answers back.
-  It needs Node 22 or later, bun or deno. `craft` uses it for its review pages when it is installed.
-
-See [CHANGELOG.md](./CHANGELOG.md) for what each `sdlc` version shipped, and the
-[osdlc/skills](https://github.com/osdlc/skills/releases) and
-[osdlc/parley](https://github.com/osdlc/parley/releases) releases for `craft` and `parley`.
-
-## Current sdlc version
-
-**v0.18.0**
+[plugins.json](./plugins.json) says which release of each plugin is here.
 
 ## Install
 
@@ -39,43 +18,75 @@ See [CHANGELOG.md](./CHANGELOG.md) for what each `sdlc` version shipped, and the
 
 ```text
 claude plugin marketplace add osdlc/marketplace
-claude plugin install sdlc@osdlc
 claude plugin install craft@osdlc
 claude plugin install parley@osdlc
 ```
 
-Inside a session the same steps read `/plugin marketplace add osdlc/marketplace`, then
-`/plugin install sdlc@osdlc`, `/plugin install craft@osdlc` and `/plugin install parley@osdlc`.
+`sdlc@osdlc` and `skillwright@osdlc` install the same way. Inside a session the same steps read
+`/plugin marketplace add osdlc/marketplace`, then `/plugin install craft@osdlc`.
+
+If you have `parley@parley`, move to this marketplace:
+
+```text
+claude plugin uninstall parley@parley
+claude plugin marketplace remove parley
+claude plugin install parley@osdlc
+```
 
 ### Codex
 
-Codex reads a marketplace manifest at `.agents/plugins/marketplace.json` in a repository root.
-Point your Codex configuration at this repository to pick up the plugins. Use a local path once
-cloned, or the remote-repository option your Codex CLI version supports.
+```text
+codex plugin marketplace add osdlc/marketplace
+codex plugin add craft@osdlc
+```
 
 ### Cursor
 
-Cursor reads a marketplace manifest at `.cursor-plugin/marketplace.json` in a repository root.
-Point Cursor at this repository to pick up the plugins.
+```text
+cursor-agent plugin marketplace add https://github.com/osdlc/marketplace
+```
+
+Then install the plugins in the Cursor app, which lists the plugins of the marketplaces on your
+account.
 
 ### Pi
 
 Pi has no marketplace. Clone this repository and install each pack by path:
 
 ```text
-pi install <clone>/.pi/packs/sdlc
 pi install <clone>/.pi/packs/craft
-pi install <clone>/.pi/packs/parley
 ```
 
 Pi names each skill `<plugin>-<skill>` and runs it as `/skill:<plugin>-<skill>`, for example
 `/skill:sdlc-task-work`.
 
+## How a plugin is published
+
+The packs and the three `marketplace.json` files are generated. Do not edit them by hand.
+
+1. The plugin's own repository builds it for every harness and releases it.
+2. That release opens a pull request here. It changes the plugin's entry in
+   [plugins.json](./plugins.json), and [`scripts/assemble.mjs`](./scripts/assemble.mjs) rebuilds
+   the packs and manifests from every entry.
+3. The `test` workflow runs the same script and fails if the result differs from what is
+   committed. It then checks the packs together, including that a skill one plugin names in
+   another exists.
+4. Merging the pull request publishes the plugin, and the `tag` workflow tags it
+   `<plugin>--v<version>`.
+
+To go back to an earlier release, restore its entry in `plugins.json`, run
+`node scripts/assemble.mjs` and open a pull request with the result. The head of that script
+describes the forms an entry can take.
+
+If two release pull requests are open, merging one leaves the other with conflicts. Merge `main`
+into it, keep both entries in `plugins.json`, and run the script again.
+
+[CHANGELOG.md](./CHANGELOG.md) is `sdlc`'s changelog. The other plugins keep theirs in their own
+repositories.
+
 ## License
 
-`sdlc`, `craft` and the rest of this repository are Apache-2.0 with an AI-training restriction (see
-[LICENSE](./LICENSE)). Because of the added condition this is source-available, not OSI-approved
-open source. See also [NOTICE](./NOTICE).
-
-`parley` is open source, under MIT or Apache-2.0 at your option. Each `packs/parley/` folder holds
-both licenses, and `THIRD-PARTY-NOTICES` in its skill folder has those of the packages it bundles.
+Each plugin has its own license, named in its `plugin.json` and in the table above. The rest of
+this repository is Apache-2.0 with an AI-training restriction (see [LICENSE](./LICENSE)). Because
+of the added condition that license is source-available, not OSI-approved open source. See also
+[NOTICE](./NOTICE).

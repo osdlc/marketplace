@@ -1,7 +1,5 @@
 // Static checks on the published plugin packs, using only Node builtins so it
-// runs on a bare checkout. Generated: written by sksizer/dev's
-// scripts/sdlc-mirror/assemble.ts on each release (edit
-// scripts/sdlc-mirror/templates/marketplace/github/scripts/validate.mjs there).
+// runs on a bare checkout.
 //
 // Checks, per harness (Claude Code, Codex, Cursor, Pi):
 //   - every plugin in the marketplace manifest has a pack directory, and the
@@ -11,13 +9,20 @@
 //   - the pack holds at least one skill, and every skill directory has a
 //     SKILL.md.
 // Then repo-wide:
+//   - plugins.json lists the plugins the manifests list;
+//   - every skill or command that one plugin names in another exists there, and
+//     so does every plugin that a pack depends on (each plugin is built alone,
+//     so nothing checks these before here);
 //   - every .mjs script parses (`node --check`);
 //   - the bundled sdlc CLI starts under plain Node and reports the version
-//     the marketplace names for sdlc;
-//   - LICENSE exists and CHANGELOG.md has a section for that version.
+//     sdlc's plugin.json names;
+//   - LICENSE exists and CHANGELOG.md, which is sdlc's, has a section for that
+//     version.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+
+import { crossReferences } from './cross-references.mjs'
 
 const root = process.cwd()
 const problems = []
@@ -74,9 +79,6 @@ for (const h of harnesses) {
       if (source?.replace(/^\.\//, '') !== want)
         fail(`${h.market}: ${p.name} source is ${JSON.stringify(source)}, expected ./${want}`)
     }
-    if (h.name === 'claude') {
-      sdlcVersion = (market?.plugins ?? []).find((p) => p.name === 'sdlc')?.version
-    }
   }
 }
 if (!plugins || plugins.length === 0) fail('no plugins listed in the Claude marketplace')
@@ -103,6 +105,7 @@ for (const h of harnesses) {
             `${pack}/${h.manifest}: name is ${JSON.stringify(manifest.name)}, expected ${plugin}`,
           )
         if (typeof manifest.version !== 'string') fail(`${pack}/${h.manifest}: no version`)
+        else if (h.name === 'claude' && plugin === 'sdlc') sdlcVersion = manifest.version
       }
       if (manifest.license === 'UNLICENSED') fail(`${pack}/${h.manifest}: license is UNLICENSED`)
     }
@@ -114,6 +117,23 @@ for (const h of harnesses) {
     for (const s of skills) {
       if (!existsSync(join(skillsDir, s, 'SKILL.md'))) fail(`${pack}/skills/${s}: no SKILL.md`)
     }
+  }
+}
+
+const listed = Object.keys(readJson('plugins.json') ?? {})
+if (JSON.stringify([...listed].sort()) !== JSON.stringify([...(plugins ?? [])].sort()))
+  fail(`plugins.json lists [${listed}], the manifests list [${plugins}]`)
+
+for (const { from, plugin, name } of crossReferences(root, plugins ?? [])) {
+  const pack = join(root, '.claude-plugin/packs', plugin)
+  if (!(plugins ?? []).includes(plugin)) {
+    fail(`${from} needs the ${plugin} plugin, which this marketplace does not list`)
+  } else if (
+    name !== undefined &&
+    !existsSync(join(pack, 'skills', name, 'SKILL.md')) &&
+    !existsSync(join(pack, 'commands', `${name}.md`))
+  ) {
+    fail(`${from} names ${plugin}:${name}, which the ${plugin} plugin does not have`)
   }
 }
 
@@ -133,14 +153,15 @@ for (const script of walk(root)) {
 }
 
 if (sdlcVersion === undefined) {
-  fail('the Claude marketplace lists no sdlc version')
+  fail("no sdlc version in the Claude pack's plugin.json")
 } else {
   const r = spawnSync(
     process.execPath,
     [join(root, '.claude-plugin/packs/sdlc/cli/sdlc.js'), '--version'],
     { encoding: 'utf8' },
   )
-  const reported = r.stdout.trim()
+  // `sdlc 1.2.3` (older releases print the bare `1.2.3`): the version is the last word.
+  const reported = r.stdout.trim().split(/\s+/).at(-1) ?? ''
   if (r.status !== 0 || reported !== sdlcVersion) {
     fail(
       `sdlc --version reported ${JSON.stringify(reported)} (exit ${r.status}), expected ${sdlcVersion}`,
