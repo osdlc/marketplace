@@ -19,7 +19,7 @@ Usage: `$craft:code-review` `[<base>] [--head <ref>] [--engine session|codex|cla
   agent reviews; [engine-brief](references/engine-brief.md) says how.
 
 Scope: judges a change and reports findings in the chat. It never edits, commits, pushes or posts,
-and it keeps no state. To review a pull request on GitHub, use `pr-review`, which runs this skill
+and it keeps no state. To review a pull request on GitHub, use `$craft:pr-review`, which runs this skill
 and adds the claim, the delta review and the posted review.
 
 ## Map
@@ -319,7 +319,7 @@ file and confirm the line before writing the finding down; a wrong finding
 costs more than a missed one. Say "no findings" for an empty category
 rather than padding.
 
-Comments are judged by the rules `comment-review` applies as verdicts:
+Comments are judged by the rules `$craft:comment-review` applies as verdicts:
 
 The rules a comment is judged by: where a fact belongs, what earns an inline comment, how a kept
 comment reads, and when a comment is a duplicate of something with a better home.
