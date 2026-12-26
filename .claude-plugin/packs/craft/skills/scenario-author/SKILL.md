@@ -16,7 +16,7 @@ Usage:
 - `/craft:scenario-author` `<corpus folder>` checks the corpus's coverage and fills the gaps.
 
 Scope: writing scenarios, personas and fixture changes, up to a PR. Not in scope: running them
-(`scenario-run`) and fixing the product.
+(`/craft:scenario-run`) and fixing the product.
 
 Inputs: the product, and the area to cover. Output: new or updated scenario files, personas
 and fixtures, each scenario in the corpus index, and a PR.

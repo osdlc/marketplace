@@ -1,8 +1,8 @@
 {
   "craft": {
     "repository": "osdlc/skills",
-    "tag": "craft/v0.10.0",
-    "sha256": "c20c53f836be49bb79bd5ce2b54e9b750177cb58f5c37d5ca701031c2dc538e8"
+    "tag": "craft/v0.10.1",
+    "sha256": "33009791db752ef38383e85196181b003a534acb8542d964ce8b58140855e85f"
   },
   "parley": {
     "repository": "osdlc/parley",

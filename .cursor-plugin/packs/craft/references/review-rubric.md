@@ -227,7 +227,7 @@ file and confirm the line before writing the finding down; a wrong finding
 costs more than a missed one. Say "no findings" for an empty category
 rather than padding.
 
-Comments are judged by the rules `comment-review` applies as verdicts:
+Comments are judged by the rules `/craft-comment-review` applies as verdicts:
 
 The rules a comment is judged by: where a fact belongs, what earns an inline comment, how a kept
 comment reads, and when a comment is a duplicate of something with a better home.
