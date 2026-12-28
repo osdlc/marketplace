@@ -31,7 +31,7 @@ Usage:
 ## The rules
 
 Every judgement applies the rules below. They live in [comment-rubric](../../references/comment-rubric.md), a craft reference shared
-with the review rubric, so `code-review` applies the same rules to the comments in a diff; the judging agents and the workflow script read that file.
+with the review rubric, so `/craft:code-review` applies the same rules to the comments in a diff; the judging agents and the workflow script read that file.
 
 The rules a comment is judged by: where a fact belongs, what earns an inline comment, how a kept
 comment reads, and when a comment is a duplicate of something with a better home.

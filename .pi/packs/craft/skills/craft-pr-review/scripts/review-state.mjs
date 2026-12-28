@@ -1223,15 +1223,15 @@ import { realpathSync as realpathSync3 } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // node_modules/@osdlc/review-state/dist/cli.js
-import { readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { readFileSync as readFileSync3, writeFileSync as writeFileSync3 } from "node:fs";
 
-// node_modules/@osdlc/command-seam/dist/sync.js
+// node_modules/@osdlc/review-state/node_modules/@osdlc/command-seam/dist/sync.js
 import { spawnSync } from "node:child_process";
 import { accessSync as accessSync2, constants as constants2, mkdtempSync, readFileSync, rmSync, statSync as statSync2, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// node_modules/@osdlc/result/dist/index.js
+// node_modules/@osdlc/review-state/node_modules/@osdlc/command-seam/node_modules/@osdlc/result/dist/index.js
 function ok(value) {
   return { ok: true, value };
 }
@@ -1249,11 +1249,8 @@ class FailureError extends Error {
 function isFailure(x) {
   return typeof x === "object" && x !== null && typeof x.kind === "string" && typeof x.message === "string";
 }
-function describe(failure) {
-  return failure.hint === undefined || failure.hint === "" ? failure.message : `${failure.message} ${failure.hint}`;
-}
 
-// node_modules/@osdlc/command-seam/dist/result.js
+// node_modules/@osdlc/review-state/node_modules/@osdlc/command-seam/dist/result.js
 function runFailed(result, isAnswer = () => false) {
   if (result.neverExited === true || result.outputIncomplete === true)
     return true;
@@ -1275,7 +1272,7 @@ function firstLine(text, fallback = "") {
 `).map((l) => l.trim()).find((l) => l !== "") ?? fallback;
 }
 
-// node_modules/@osdlc/command-seam/dist/failure.js
+// node_modules/@osdlc/review-state/node_modules/@osdlc/command-seam/dist/failure.js
 function classifyFailure(result, context = {}) {
   const ok = context.okExitCodes ?? [0];
   if (result.neverExited !== true && ok.includes(result.exitCode))
@@ -1354,7 +1351,7 @@ function withStreams(result) {
   };
 }
 
-// node_modules/@osdlc/command-seam/dist/quote.js
+// node_modules/@osdlc/review-state/node_modules/@osdlc/command-seam/dist/quote.js
 var INERT = /^[A-Za-z0-9_@%+=:,./-]+$/;
 function shellQuote(word) {
   if (INERT.test(word))
@@ -1377,7 +1374,7 @@ function cmdCommand(command) {
   return command.replace(CMD_META, "^$&");
 }
 
-// node_modules/@osdlc/command-seam/dist/which.js
+// node_modules/@osdlc/review-state/node_modules/@osdlc/command-seam/dist/which.js
 import { accessSync, constants, statSync } from "node:fs";
 import { posix, resolve, win32 } from "node:path";
 var DEFAULT_PATHEXT = ".COM;.EXE;.BAT;.CMD";
@@ -1488,7 +1485,7 @@ function isAbsoluteEntry(dir, windows) {
   return /^[a-z]:[\\/]/i.test(dir) || dir.startsWith("\\\\") || dir.startsWith("//");
 }
 
-// node_modules/@osdlc/command-seam/dist/spawn-plan.js
+// node_modules/@osdlc/review-state/node_modules/@osdlc/command-seam/dist/spawn-plan.js
 function spawnPlan(binary, argv, opts) {
   const platform = opts.platform ?? process.platform;
   if (platform !== "win32")
@@ -1526,7 +1523,7 @@ function planOptions(plan) {
   return plan.windowsVerbatimArguments === true ? { windowsVerbatimArguments: true } : {};
 }
 
-// node_modules/@osdlc/command-seam/dist/sync.js
+// node_modules/@osdlc/review-state/node_modules/@osdlc/command-seam/dist/sync.js
 function mergedEnv(opts) {
   const env = { ...process.env };
   if (process.platform === "win32" && opts.env !== undefined) {
@@ -1795,7 +1792,7 @@ function decodedResult(result) {
   const { stdout } = result;
   return typeof stdout === "string" ? result : { ...result, stdout: stdout.toString() };
 }
-// node_modules/@osdlc/command-seam/dist/facade.js
+// node_modules/@osdlc/review-state/node_modules/@osdlc/command-seam/dist/facade.js
 function methodFacade(client, wrap) {
   return new Proxy(client, {
     get(target, prop) {
@@ -1825,6 +1822,19 @@ function notAnOption(value, reject) {
     throw reject(value);
   return value;
 }
+// node_modules/@osdlc/review-state/node_modules/@osdlc/typed-gh/node_modules/@osdlc/result/dist/index.js
+class FailureError2 extends Error {
+  failure;
+  constructor(failure) {
+    super(failure.message, failure.cause === undefined ? undefined : { cause: failure.cause });
+    this.name = "FailureError";
+    this.failure = failure;
+  }
+}
+function isFailure2(x) {
+  return typeof x === "object" && x !== null && typeof x.kind === "string" && typeof x.message === "string";
+}
+
 // node_modules/@osdlc/review-state/node_modules/@osdlc/typed-gh/dist/failure.js
 var INSTALL_HINT = "Install it from https://cli.github.com, then run `gh auth login`.";
 var TOO_OLD = /^(?:unknown (?:flag|shorthand flag|command)\b|Unknown JSON field:)/m;
@@ -1909,12 +1919,12 @@ function settle(verb, result, binary) {
     return verb.parse(result);
   const value = verb.parse(result);
   if (value === null) {
-    throw new FailureError(unreadableFailure(verb.argv, result.stdout, binary));
+    throw new FailureError2(unreadableFailure(verb.argv, result.stdout, binary));
   }
   return value;
 }
 function ghFailureError(error) {
-  return isCommandFailed(error) ? new FailureError(classifyGhFailure(error)) : error;
+  return isCommandFailed(error) ? new FailureError2(classifyGhFailure(error)) : error;
 }
 function runCheckedGh(runner, argv, opts) {
   try {
@@ -1946,7 +1956,7 @@ var SOFT_METHODS = [
   "prActivity"
 ];
 function isGhFailure(error) {
-  return typeof error === "object" && error !== null && isFailure(error.failure);
+  return typeof error === "object" && error !== null && isFailure2(error.failure);
 }
 function failureOf(error) {
   const thrown = error;
@@ -2584,6 +2594,22 @@ function* planCatFileBatch(names, opts = {}) {
   }
 }
 
+// node_modules/@osdlc/review-state/node_modules/@osdlc/typed-git/node_modules/@osdlc/result/dist/index.js
+class FailureError3 extends Error {
+  failure;
+  constructor(failure) {
+    super(failure.message, failure.cause === undefined ? undefined : { cause: failure.cause });
+    this.name = "FailureError";
+    this.failure = failure;
+  }
+}
+function isFailure3(x) {
+  return typeof x === "object" && x !== null && typeof x.kind === "string" && typeof x.message === "string";
+}
+function describe(failure) {
+  return failure.hint === undefined || failure.hint === "" ? failure.message : `${failure.message} ${failure.hint}`;
+}
+
 // node_modules/@osdlc/review-state/node_modules/@osdlc/typed-git/dist/failure.js
 class UnreadableLine extends CommandFailed {
   line;
@@ -2683,7 +2709,7 @@ function gitFailureError(error) {
   if (!isCommandFailed(error))
     return error;
   const failure = classifyGitFailure(error);
-  const thrown = new FailureError(failure);
+  const thrown = new FailureError3(failure);
   thrown.message = describeGitFailure(failure);
   return thrown;
 }
@@ -2692,7 +2718,7 @@ function thrownGitFailure(error) {
     return classifyGitFailure(error);
   if (typeof error === "object" && error !== null) {
     const carried = error.failure;
-    if (isFailure(carried))
+    if (isFailure3(carried))
       return carried;
   }
   return null;
@@ -4752,7 +4778,7 @@ function rollbackFailed(original, rollback) {
     ...rollback,
     message: `typed-git: revertOnly: ${first}; the rollback failed too: ${failedStep(rollback)}, so the revert is left in place: restore the files it names (git restore <path>), then run git revert --abort`
   };
-  const thrown = new FailureError(failure);
+  const thrown = new FailureError3(failure);
   thrown.message = describeGitFailure(failure);
   throw thrown;
 }
@@ -5103,7 +5129,7 @@ function unsupportedGitFailure(feature, needs, have, argv) {
 }
 function throwUnsupported(feature, needs, have, argv) {
   const failure = unsupportedGitFailure(feature, needs, have, argv);
-  const thrown = new FailureError(failure);
+  const thrown = new FailureError3(failure);
   thrown.message = describeGitFailure(failure);
   throw thrown;
 }
@@ -6931,7 +6957,7 @@ function bodyOf(r) {
 function refuse(argv, message) {
   const failed = new CommandFailed([...argv], { exitCode: 1, stdout: "", stderr: `${message}
 ` }, "gh");
-  return new FailureError(classifyGhFailure(failed));
+  return new FailureError2(classifyGhFailure(failed));
 }
 function field(node, key) {
   if (node === null || typeof node !== "object")
@@ -7887,13 +7913,610 @@ function parseItemIds(input) {
 
 // node_modules/@osdlc/review-state/dist/store.js
 import { existsSync as existsSync3 } from "node:fs";
-import { tmpdir as tmpdir4 } from "node:os";
-import { join as join4 } from "node:path";
+import { tmpdir as tmpdir5 } from "node:os";
+import { join as join5 } from "node:path";
 
 // node_modules/@osdlc/ref-lease/node_modules/@osdlc/typed-git/dist/sync.js
 import { existsSync as existsSync2, mkdirSync as mkdirSync2, realpathSync as realpathSync2 } from "node:fs";
-import { basename as basename2, dirname as dirname2, join as join3, resolve as resolve3 } from "node:path";
+import { basename as basename2, dirname as dirname2, join as join4, resolve as resolve4 } from "node:path";
 
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/command-seam/dist/sync.js
+import { spawnSync as spawnSync2 } from "node:child_process";
+import { accessSync as accessSync4, constants as constants4, mkdtempSync as mkdtempSync2, readFileSync as readFileSync2, rmSync as rmSync2, statSync as statSync4, writeFileSync as writeFileSync2 } from "node:fs";
+import { tmpdir as tmpdir3 } from "node:os";
+import { join as join3 } from "node:path";
+
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/command-seam/node_modules/@osdlc/result/dist/index.js
+function ok2(value) {
+  return { ok: true, value };
+}
+function err2(error) {
+  return { ok: false, error };
+}
+class FailureError4 extends Error {
+  failure;
+  constructor(failure) {
+    super(failure.message, failure.cause === undefined ? undefined : { cause: failure.cause });
+    this.name = "FailureError";
+    this.failure = failure;
+  }
+}
+function isFailure4(x) {
+  return typeof x === "object" && x !== null && typeof x.kind === "string" && typeof x.message === "string";
+}
+
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/command-seam/dist/result.js
+function runFailed2(result, isAnswer = () => false) {
+  if (result.neverExited === true || result.outputIncomplete === true)
+    return true;
+  return result.exitCode !== 0 && !isAnswer(result);
+}
+function stderrOrError2(result) {
+  return result.stderr.trim() || (result.error?.trim() ?? "");
+}
+function failureText2(result, opts = {}) {
+  const stderr = stderrOrError2(result);
+  const stdout = result.stdout.toString().trim();
+  if (opts.both === true)
+    return [stderr, stdout].filter(Boolean).join(`
+`);
+  return stderr || stdout || `exit ${result.exitCode}`;
+}
+function firstLine2(text, fallback = "") {
+  return text.split(`
+`).map((l) => l.trim()).find((l) => l !== "") ?? fallback;
+}
+
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/command-seam/dist/failure.js
+function classifyFailure2(result, context = {}) {
+  const ok = context.okExitCodes ?? [0];
+  if (result.neverExited !== true && ok.includes(result.exitCode))
+    return null;
+  return buildFailure2(result, context);
+}
+function classifyFailed2(failed, options) {
+  const context = { binary: options.binary, argv: failed.argv };
+  const failure = failed.binary === undefined ? classifyFailure2(failed.result, context) ?? failed.failure : failed.failure;
+  const base = { ...failure, cause: failed };
+  if (failure.kind === "not-installed" && options.installHint !== undefined) {
+    return { ...base, hint: options.installHint };
+  }
+  return base;
+}
+function buildFailure2(result, context) {
+  const { binary } = context;
+  const subject = binary === undefined ? "The command" : `\`${binary}\``;
+  const base = {
+    binary,
+    argv: [...context.argv ?? []],
+    exitCode: result.neverExited === true ? null : result.exitCode,
+    ...result.signal === undefined ? {} : { signal: result.signal }
+  };
+  const error = result.error ?? "";
+  const detail = error === "" ? undefined : error;
+  const make = (kind, message, extra) => ({
+    kind,
+    message,
+    ...extra === undefined ? {} : { detail: extra },
+    ...base
+  });
+  if (result.neverExited === true) {
+    switch (result.reason) {
+      case "spawn":
+        return spawnFailure3(error, subject, make);
+      case "timeout":
+        return make("timeout", `${subject} timed out and was stopped.`, detail);
+      case "output":
+        return make("output-cap", `${subject} wrote more output than allowed and was stopped.`, detail);
+      case "abort":
+        return make("aborted", `${subject} was stopped before it finished.`, detail);
+      case "signal":
+        return make("signal", result.signal ? `${subject} was ended by ${result.signal}.` : `${subject} was ended by a signal.`, detail);
+      default:
+        return make("spawn", `${subject} did not run.`, detail);
+    }
+  }
+  const full = failureText2(withStreams2(result), { both: true });
+  const first = firstLine2(failureText2(withStreams2(result)), `exit ${result.exitCode}`);
+  return make("exit", first, full === "" ? undefined : full);
+}
+function spawnFailure3(error, subject, make) {
+  const detail = error === "" ? undefined : error;
+  if (/: cwd /.test(error)) {
+    const dir = /cwd ("(?:[^"\\]|\\.)*")/.exec(error)?.[1];
+    if (/\bEACCES: cwd /.test(error)) {
+      return make("bad-cwd", dir === undefined ? "The working directory cannot be entered: permission denied." : `The working directory ${dir} cannot be entered: permission denied.`, detail);
+    }
+    return make("bad-cwd", dir === undefined ? "The working directory is missing or is not a directory." : `The working directory ${dir} is missing or is not a directory.`, detail);
+  }
+  if (/\bENOENT\b|Executable not found in \$PATH/.test(error)) {
+    return make("not-installed", `${subject} is not installed or not on PATH.`, detail);
+  }
+  if (/\b(EACCES|EPERM|ENOEXEC)\b/.test(error)) {
+    return make("not-executable", `${subject} cannot be run: permission denied or not an executable.`, detail);
+  }
+  return make("spawn", `${subject} could not be started.`, detail);
+}
+function withStreams2(result) {
+  return {
+    exitCode: result.exitCode,
+    stdout: result.stdout?.toString() ?? "",
+    stderr: result.stderr ?? "",
+    error: result.error
+  };
+}
+
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/command-seam/dist/quote.js
+var INERT2 = /^[A-Za-z0-9_@%+=:,./-]+$/;
+function shellQuote3(word) {
+  if (INERT2.test(word))
+    return word;
+  return quoted2(word);
+}
+function shellJoin3(argv) {
+  return argv.map((w, i) => i === 0 && w.includes("=") ? quoted2(w) : shellQuote3(w)).join(" ");
+}
+function quoted2(word) {
+  return `'${word.replace(/['\\]/g, (c) => c === "'" ? `'\\''` : `'\\\\'`)}'`;
+}
+var CMD_META2 = /[()[\]%!^"`<>&|;, *?]/g;
+function cmdArg2(arg, doubleEscape = false) {
+  const msvcrt = `"${arg.replace(/(\\*)"/g, "$1$1\\\"").replace(/(\\*)$/, "$1$1")}"`;
+  const once = msvcrt.replace(CMD_META2, "^$&");
+  return doubleEscape ? once.replace(CMD_META2, "^$&") : once;
+}
+function cmdCommand2(command) {
+  return command.replace(CMD_META2, "^$&");
+}
+
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/command-seam/dist/which.js
+import { accessSync as accessSync3, constants as constants3, statSync as statSync3 } from "node:fs";
+import { posix as posix2, resolve as resolve3, win32 as win322 } from "node:path";
+var DEFAULT_PATHEXT2 = ".COM;.EXE;.BAT;.CMD";
+function which2(binary, opts = {}) {
+  const cwd = opts.cwd ?? process.cwd();
+  if (binary === "")
+    return;
+  const platform = opts.platform ?? process.platform;
+  if (opts.absolutePathOnly === true && !hasSeparator2(binary, platform)) {
+    const windows = platform === "win32";
+    const candidates = absolutePathCandidates2(binary, {
+      path: envOverride2(opts.env, "PATH", platform),
+      pathext: envOverride2(opts.env, "PATHEXT", platform),
+      platform
+    });
+    for (const candidate of candidates) {
+      const found = windows ? file2(candidate) : executable2(candidate);
+      if (found !== undefined)
+        return found;
+    }
+    return;
+  }
+  if (platform === "win32")
+    return whichWindows2(binary, cwd, opts.env);
+  if (binary.includes("/"))
+    return executable2(resolve3(cwd, binary));
+  const path = envOverride2(opts.env, "PATH", platform);
+  for (const dir of (path ?? "/usr/bin:/bin").split(":")) {
+    const found = executable2(resolve3(cwd, dir, binary));
+    if (found !== undefined)
+      return found;
+  }
+  return;
+}
+function whichWindows2(binary, cwd, env) {
+  const names = pathextSuffixes2(binary, envOverride2(env, "PATHEXT", "win32")).map((suffix) => binary + suffix);
+  const dirs = /[\\/]/.test(binary) ? [""] : windowsPathDirs2(envOverride2(env, "PATH", "win32") ?? "").filter((d) => d !== "");
+  for (const dir of dirs) {
+    for (const name of names) {
+      const found = file2(resolve3(cwd, dir, name));
+      if (found !== undefined)
+        return found;
+    }
+  }
+  return;
+}
+function envOverride2(env, name, platform) {
+  if (platform !== "win32")
+    return env !== undefined && name in env ? env[name] : process.env[name];
+  if (env !== undefined) {
+    const key = Object.keys(env).find((k) => k.toUpperCase() === name);
+    if (key !== undefined)
+      return env[key];
+  }
+  return process.env[name];
+}
+function executable2(p) {
+  try {
+    accessSync3(p, constants3.X_OK);
+    return statSync3(p).isFile() ? p : undefined;
+  } catch {
+    return;
+  }
+}
+function file2(p) {
+  try {
+    return statSync3(p).isFile() ? p : undefined;
+  } catch {
+    return;
+  }
+}
+function absolutePathCandidates2(binary, opts) {
+  const platform = opts.platform ?? process.platform;
+  const windows = platform === "win32";
+  if (binary === "" || hasSeparator2(binary, platform))
+    return [];
+  const path = opts.path ?? (windows ? undefined : "/usr/bin:/bin");
+  if (path === undefined)
+    return [];
+  const suffixes = windows ? pathextSuffixes2(binary, opts.pathext) : [""];
+  const join = windows ? win322.join : posix2.join;
+  const out = [];
+  for (const dir of windows ? windowsPathDirs2(path) : path.split(":")) {
+    if (!isAbsoluteEntry2(dir, windows))
+      continue;
+    for (const suffix of suffixes)
+      out.push(join(dir, binary + suffix));
+  }
+  return out;
+}
+function pathextSuffixes2(binary, pathext) {
+  const exts = (pathext || DEFAULT_PATHEXT2).split(";").filter((e) => e !== "");
+  const lower = binary.toLowerCase();
+  return exts.some((e) => lower.endsWith(e.toLowerCase())) ? [""] : exts;
+}
+function windowsPathDirs2(path) {
+  return path.split(";").map(unquoted2);
+}
+function unquoted2(entry) {
+  return /^".*"$/.test(entry) ? entry.slice(1, -1) : entry;
+}
+function hasSeparator2(binary, platform) {
+  return binary.includes("/") || platform === "win32" && binary.includes("\\");
+}
+function isAbsoluteEntry2(dir, windows) {
+  if (!windows)
+    return dir.startsWith("/");
+  return /^[a-z]:[\\/]/i.test(dir) || dir.startsWith("\\\\") || dir.startsWith("//");
+}
+
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/command-seam/dist/spawn-plan.js
+function spawnPlan2(binary, argv, opts) {
+  const platform = opts.platform ?? process.platform;
+  if (platform !== "win32")
+    return { file: binary, args: [...argv] };
+  const resolved = which2(binary, { cwd: opts.cwd, env: opts.env, platform });
+  if (resolved === undefined)
+    return { refusal: `spawn ${binary} ENOENT` };
+  if (!/\.(cmd|bat)$/i.test(resolved))
+    return { file: resolved, args: [...argv] };
+  const broken = argv.findIndex((a) => /[\r\n]/.test(a));
+  if (broken !== -1) {
+    return {
+      refusal: `spawn ${binary} EINVAL: argv[${broken}] holds a line break, which cmd.exe cannot pass to a batch file`
+    };
+  }
+  const percent = argv.findIndex((a) => a.includes("%"));
+  if (percent !== -1) {
+    return {
+      refusal: `spawn ${binary} EINVAL: argv[${percent}] holds a %, which cmd.exe would expand inside a batch file; pass it through an environment variable or a file instead`
+    };
+  }
+  if (resolved.includes("%")) {
+    return {
+      refusal: `spawn ${binary} EINVAL: the batch file path ${JSON.stringify(resolved)} holds a %, which cmd.exe would expand`
+    };
+  }
+  const line = [cmdCommand2(resolved), ...argv.map((a) => cmdArg2(a, true))].join(" ");
+  return {
+    file: opts.comspec ?? process.env["ComSpec"] ?? "cmd.exe",
+    args: ["/d", "/v:off", "/s", "/c", `"${line}"`],
+    windowsVerbatimArguments: true
+  };
+}
+function planOptions2(plan) {
+  return plan.windowsVerbatimArguments === true ? { windowsVerbatimArguments: true } : {};
+}
+
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/command-seam/dist/sync.js
+function mergedEnv2(opts) {
+  const env = { ...process.env };
+  if (process.platform === "win32" && opts.env !== undefined) {
+    const names = new Set(Object.keys(opts.env).map((k) => k.toUpperCase()));
+    for (const key of Object.keys(env))
+      if (names.has(key.toUpperCase()))
+        delete env[key];
+  }
+  Object.assign(env, opts.env);
+  for (const [key, value] of Object.entries(env))
+    if (value === undefined)
+      delete env[key];
+  return { env };
+}
+var MAX_TIMER_MS2 = 2 ** 31 - 1;
+function normalizeTimeout2(timeoutMs) {
+  if (timeoutMs === undefined)
+    return;
+  return timerMs2("timeoutMs", timeoutMs, "positive");
+}
+var DEFAULT_SYNC_OUTPUT_CAP2 = 256 * 1024 * 1024;
+function normalizeOutputCap2(maxOutputBytes) {
+  if (maxOutputBytes === undefined || maxOutputBytes === Infinity)
+    return maxOutputBytes;
+  if (typeof maxOutputBytes !== "number") {
+    throw new TypeError(`maxOutputBytes must be a number, got ${typeof maxOutputBytes}`);
+  }
+  if (!(maxOutputBytes > 0)) {
+    throw new RangeError(`maxOutputBytes must be a positive number or Infinity, got ${maxOutputBytes}`);
+  }
+  return Math.ceil(maxOutputBytes);
+}
+function utf8Prefix2(buf, max) {
+  if (buf.length <= max)
+    return buf;
+  let end = max;
+  let lead = end;
+  while (lead > 0 && lead > end - 4 && (buf[lead - 1] & 192) === 128)
+    lead--;
+  if (lead > 0) {
+    const b = buf[lead - 1];
+    const len = b >= 240 ? 4 : b >= 224 ? 3 : b >= 192 ? 2 : 1;
+    if (len > 1 && lead - 1 + len > end)
+      end = lead - 1;
+  }
+  return buf.subarray(0, end);
+}
+function timerMs2(name, ms, min) {
+  if (ms === Infinity)
+    return;
+  if (typeof ms !== "number")
+    throw new TypeError(`${name} must be a number, got ${typeof ms}`);
+  if (min === "positive" ? !(ms > 0) : !(ms >= 0)) {
+    const allowed = min === "positive" ? "a positive number" : "0 or more";
+    throw new RangeError(`${name} must be ${allowed} or Infinity, got ${ms}`);
+  }
+  return Math.min(Math.ceil(ms), MAX_TIMER_MS2);
+}
+function cwdError2(spawnName, binary, argv, opts) {
+  let problem;
+  const denied = "EACCES: cwd %s cannot be entered";
+  try {
+    if (!statSync4(opts.cwd).isDirectory())
+      problem = "ENOTDIR: cwd %s is not a directory";
+    else if (canEnter2(opts.cwd))
+      return;
+    else
+      problem = denied;
+  } catch (e) {
+    const code = e.code;
+    if (code === "EACCES")
+      problem = denied;
+    else if (code !== "ENOENT" && code !== "ENOTDIR")
+      return;
+    else
+      problem = "ENOENT: cwd %s does not exist";
+  }
+  assertNoNulByte2(binary, argv, opts.env);
+  return `${spawnName} ${problem.replace("%s", JSON.stringify(opts.cwd))}`;
+}
+function canEnter2(dir) {
+  try {
+    accessSync4(dir, constants4.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function assertNoNulByte2(binary, argv, env) {
+  const values = [
+    ["binary", binary],
+    ...argv.map((a, i) => [`argv[${i}]`, a]),
+    ...Object.entries(env ?? {}).flatMap(([k, v]) => [
+      [`env key ${JSON.stringify(k)}`, k],
+      [`env.${k}`, v ?? ""]
+    ])
+  ];
+  for (const [name, value] of values) {
+    if (typeof value !== "string" || !value.includes("\x00"))
+      continue;
+    const e = new TypeError(`${name} must not contain a NUL byte`);
+    e.code = "ERR_INVALID_ARG_VALUE";
+    throw e;
+  }
+}
+function spawnFailure4(message) {
+  return {
+    exitCode: 1,
+    neverExited: true,
+    reason: "spawn",
+    stdout: "",
+    stderr: "",
+    error: message
+  };
+}
+function syncStop2(proc) {
+  const signal = proc.signal ?? undefined;
+  const sig = signal === undefined ? {} : { signal };
+  const code = proc.error?.code;
+  if (code === "ETIMEDOUT")
+    return { reason: "timeout", ...sig };
+  if (code === "ENOBUFS")
+    return { reason: "output", ...sig };
+  if (signal !== undefined)
+    return { reason: "signal", signal };
+  return { reason: "spawn" };
+}
+
+class CommandFailed3 extends FailureError4 {
+  binary;
+  argv;
+  result;
+  get detail() {
+    return failureText2(this.result, { both: true });
+  }
+  constructor(argv, result, binary) {
+    super(buildFailure2(result, { binary, argv }));
+    const stderr = stderrOrError2(result);
+    const command = binary === undefined ? argv : [binary, ...argv];
+    this.message = `command failed (exit ${result.exitCode}): ${shellJoin3(command)}` + (stderr ? `
+${stderr}` : "");
+    this.name = "CommandFailed";
+    this.binary = binary;
+    this.argv = argv;
+    this.result = decodedResult2(result);
+  }
+}
+function isCommandFailed2(error) {
+  if (typeof error !== "object" || error === null)
+    return false;
+  const e = error;
+  return isFailure4(e.failure) && Array.isArray(e.argv) && typeof e.result === "object" && e.result !== null;
+}
+var CHILD_STDIO_CORRUPTED2 = process.versions["bun"] !== undefined && process.env["NODE_ENV"] === "test";
+function fromSpawnSync2(proc, stdout, stderr) {
+  const code = proc.error?.code;
+  return {
+    exitCode: proc.status ?? 1,
+    ...proc.status == null ? { neverExited: true, ...syncStop2(proc) } : {},
+    ...proc.status != null && (code === "ETIMEDOUT" || code === "ENOBUFS") ? { outputIncomplete: true } : {},
+    stdout,
+    stderr,
+    ...proc.error ? { error: proc.error.message } : {}
+  };
+}
+function runViaChildRedirect2(binary, argv, opts, timeoutMs, bytes) {
+  const { env } = mergedEnv2(opts);
+  if (which2(binary, { cwd: opts.cwd, env: { PATH: env["PATH"] } }) === undefined) {
+    return emptyStdout2(spawnFailure4(`spawnSync ${binary} ENOENT`), bytes);
+  }
+  const dir = mkdtempSync2(join3(tmpdir3(), "command-seam-"));
+  try {
+    const inFile = join3(dir, "in");
+    const outFile = join3(dir, "out");
+    const errFile = join3(dir, "err");
+    writeFileSync2(inFile, opts.input ?? "");
+    const proc = spawnSync2("/bin/sh", [
+      "-c",
+      'i="$1"; o="$2"; e="$3"; shift 3; exec "$@" <"$i" >"$o" 2>"$e"',
+      "sh",
+      inFile,
+      outFile,
+      errFile,
+      binary,
+      ...argv
+    ], {
+      cwd: opts.cwd,
+      timeout: timeoutMs,
+      killSignal: "SIGKILL",
+      env
+    });
+    const readOrEmpty = (p) => {
+      try {
+        return readFileSync2(p);
+      } catch {
+        return Buffer.alloc(0);
+      }
+    };
+    const stdout = readOrEmpty(outFile);
+    return fromSpawnSync2(proc, bytes ? stdout : stdout.toString(), readOrEmpty(errFile).toString());
+  } finally {
+    rmSync2(dir, { recursive: true, force: true });
+  }
+}
+function spawnRunner2(binary, options = {}) {
+  return {
+    binary,
+    run: (argv, opts) => runSync2(binary, argv, opts, false, options)
+  };
+}
+function lookupBinary2(binary, options, opts) {
+  if (options.absolutePathOnly !== true || hasSeparator2(binary, process.platform))
+    return binary;
+  return which2(binary, { env: opts.env, absolutePathOnly: true });
+}
+function notOnAbsolutePath2(spawnName, binary) {
+  return `${spawnName} ${binary} ENOENT: not found on an absolute PATH entry`;
+}
+function prepareSpawn2(spawnName, binary, argv, opts, options) {
+  const target = lookupBinary2(binary, options, opts);
+  if (target === undefined)
+    return { refusal: notOnAbsolutePath2(spawnName, binary) };
+  const cwdMessage = cwdError2(`${spawnName} ${target}`, target, argv, opts);
+  if (cwdMessage !== undefined)
+    return { refusal: cwdMessage };
+  const plan = spawnPlan2(target, argv, opts);
+  return "refusal" in plan ? plan : { target, plan };
+}
+function spawnRunnerBytes2(binary, options = {}) {
+  return {
+    binary,
+    run: (argv, opts) => runSync2(binary, argv, opts, true, options)
+  };
+}
+function runSync2(binary, argv, opts, bytes, options) {
+  const timeoutMs = normalizeTimeout2(opts.timeoutMs);
+  const cap = normalizeOutputCap2(opts.maxOutputBytes) ?? DEFAULT_SYNC_OUTPUT_CAP2;
+  const prepared = prepareSpawn2("spawnSync", binary, argv, opts, options);
+  if ("refusal" in prepared)
+    return emptyStdout2(spawnFailure4(prepared.refusal), bytes);
+  const { target, plan } = prepared;
+  if (CHILD_STDIO_CORRUPTED2)
+    return runViaChildRedirect2(target, argv, opts, timeoutMs, bytes);
+  const proc = spawnSync2(plan.file, plan.args, {
+    ...planOptions2(plan),
+    cwd: opts.cwd,
+    maxBuffer: cap,
+    timeout: timeoutMs,
+    killSignal: "SIGKILL",
+    input: opts.input,
+    ...mergedEnv2(opts)
+  });
+  const text = (b) => b == null ? "" : (b.length > cap ? utf8Prefix2(b, cap) : b).toString();
+  const capped = proc.error?.code === "ENOBUFS";
+  const stderr = capped ? text(proc.stderr) : proc.stderr?.toString() ?? "";
+  if (bytes) {
+    const out = proc.stdout ?? Buffer.alloc(0);
+    return fromSpawnSync2(proc, out.length > cap ? out.subarray(0, cap) : out, stderr);
+  }
+  return fromSpawnSync2(proc, capped ? text(proc.stdout) : proc.stdout?.toString() ?? "", stderr);
+}
+function emptyStdout2(result, bytes) {
+  return bytes ? { ...result, stdout: Buffer.alloc(0) } : result;
+}
+function decodedResult2(result) {
+  const { stdout } = result;
+  return typeof stdout === "string" ? result : { ...result, stdout: stdout.toString() };
+}
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/command-seam/dist/facade.js
+function methodFacade2(client, wrap) {
+  return new Proxy(client, {
+    get(target, prop) {
+      const value = Reflect.get(target, prop);
+      if (typeof value !== "function")
+        return value;
+      const method = value;
+      const name = String(prop);
+      return (...args) => wrap(() => method.apply(target, args), name);
+    }
+  });
+}
+function tryMethods2(client, recognize) {
+  return methodFacade2(client, (call) => {
+    try {
+      return ok2(call());
+    } catch (error) {
+      const failure = recognize(error);
+      if (failure !== null)
+        return err2(failure);
+      throw error;
+    }
+  });
+}
+function notAnOption2(value, reject) {
+  if (value.startsWith("-"))
+    throw reject(value);
+  return value;
+}
 // node_modules/@osdlc/ref-lease/node_modules/@osdlc/typed-git/dist/cat-file.js
 var DEFAULT_CHUNK_BYTES2 = 64 * 1024 * 1024;
 var CHECK_NAMES2 = 1e4;
@@ -8030,8 +8653,24 @@ function* planCatFileBatch2(names, opts = {}) {
   }
 }
 
+// node_modules/@osdlc/ref-lease/node_modules/@osdlc/typed-git/node_modules/@osdlc/result/dist/index.js
+class FailureError5 extends Error {
+  failure;
+  constructor(failure) {
+    super(failure.message, failure.cause === undefined ? undefined : { cause: failure.cause });
+    this.name = "FailureError";
+    this.failure = failure;
+  }
+}
+function isFailure5(x) {
+  return typeof x === "object" && x !== null && typeof x.kind === "string" && typeof x.message === "string";
+}
+function describe2(failure) {
+  return failure.hint === undefined || failure.hint === "" ? failure.message : `${failure.message} ${failure.hint}`;
+}
+
 // node_modules/@osdlc/ref-lease/node_modules/@osdlc/typed-git/dist/failure.js
-class UnreadableLine2 extends CommandFailed {
+class UnreadableLine2 extends CommandFailed3 {
   line;
   constructor(argv, result, line) {
     super(argv, result);
@@ -8044,7 +8683,7 @@ function classifyGitFailure2(failed) {
   return failed instanceof UnreadableLine2 ? { ...failure, unreadable: failed.line } : failure;
 }
 function classifyRun2(failed) {
-  const base = classifyFailed(failed, { binary: "git", installHint: INSTALL_HINT3 });
+  const base = classifyFailed2(failed, { binary: "git", installHint: INSTALL_HINT3 });
   if (base.kind !== "exit")
     return base;
   const text = `${failed.result.stderr}
@@ -8122,23 +8761,23 @@ function gitVerb2(argv) {
 }
 function describeGitFailure2(failure) {
   const verb = gitVerb2(failure.argv);
-  const line = describe(failure);
+  const line = describe2(failure);
   return verb === undefined ? `git: ${line}` : `git ${verb}: ${line}`;
 }
 function gitFailureError2(error) {
-  if (!isCommandFailed(error))
+  if (!isCommandFailed2(error))
     return error;
   const failure = classifyGitFailure2(error);
-  const thrown = new FailureError(failure);
+  const thrown = new FailureError5(failure);
   thrown.message = describeGitFailure2(failure);
   return thrown;
 }
 function thrownGitFailure2(error) {
-  if (isCommandFailed(error))
+  if (isCommandFailed2(error))
     return classifyGitFailure2(error);
   if (typeof error === "object" && error !== null) {
     const carried = error.failure;
-    if (isFailure(carried))
+    if (isFailure5(carried))
       return carried;
   }
   return null;
@@ -8154,14 +8793,14 @@ class UnsupportedRequest2 extends Error {
 }
 
 // node_modules/@osdlc/ref-lease/node_modules/@osdlc/typed-git/dist/git-version.js
-import { tmpdir as tmpdir3 } from "node:os";
+import { tmpdir as tmpdir4 } from "node:os";
 
 // node_modules/@osdlc/ref-lease/node_modules/@osdlc/typed-git/dist/verbs.js
 import { normalize as normalize2 } from "node:path";
 function gate2(verb, result, argv) {
   try {
-    if (runFailed(result, (r) => verb.absent.includes(r.exitCode))) {
-      throw new CommandFailed(argv ?? verb.argv, result);
+    if (runFailed2(result, (r) => verb.absent.includes(r.exitCode))) {
+      throw new CommandFailed3(argv ?? verb.argv, result);
     }
     return verb.parse(result, argv ?? verb.argv);
   } catch (error) {
@@ -8170,8 +8809,8 @@ function gate2(verb, result, argv) {
 }
 function gateBytes2(result, argv) {
   try {
-    if (runFailed(result))
-      throw new CommandFailed(argv, result);
+    if (runFailed2(result))
+      throw new CommandFailed3(argv, result);
     return result;
   } catch (error) {
     throw gitFailureError2(error);
@@ -8258,7 +8897,7 @@ function nothing3() {}
 var NONE2 = [];
 function positional2(verb, param, value) {
   const message = (v) => `typed-git: ${verb}: ${param} must not start with "-" (got ${JSON.stringify(v)})`;
-  return notAnOption(value, (v) => new TypeError(message(v)));
+  return notAnOption2(value, (v) => new TypeError(message(v)));
 }
 function configKey2(verb, key) {
   positional2(verb, "key", key);
@@ -8431,7 +9070,7 @@ function statusReport2(opts = {}) {
     parse(r, ranArgv) {
       const report = parseStatusV22(r.stdout);
       if (report === null)
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       return report;
     }
   };
@@ -8574,7 +9213,7 @@ function gitPaths2(names) {
       const paths = r.stdout.split(`
 `).map((l) => l.replace(/\r$/, "")).filter((l) => l !== "").map(nativePath2);
       if (paths.length !== names.length)
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       return paths;
     }
   };
@@ -8667,7 +9306,7 @@ function mergeBase2(a, b) {
     absent: [1],
     parse(r, ranArgv) {
       if (r.exitCode !== 0 && hasErrorLine2(r.stderr))
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       return trimmedOrNull2(r);
     }
   };
@@ -8721,7 +9360,7 @@ function configGetBool2(key, opts = {}) {
         return true;
       if (out === "false")
         return false;
-      throw new CommandFailed(ranArgv, r);
+      throw new CommandFailed3(ranArgv, r);
     }
   };
 }
@@ -8765,7 +9404,7 @@ function checkIgnoreVerbose2(relPaths) {
       const out = [];
       for (let i = 0;i + 3 < f.length; i += 4) {
         if (!DIGITS2.test(f[i + 1]))
-          throw new CommandFailed(ranArgv, r);
+          throw new CommandFailed3(ranArgv, r);
         out.push({ source: f[i], line: Number(f[i + 1]), pattern: f[i + 2], path: f[i + 3] });
       }
       return out;
@@ -9052,7 +9691,7 @@ function diffAddedFile2(relPath, opts = {}) {
     absent: [1],
     parse(r, ranArgv) {
       if (r.exitCode !== 0 && r.stdout === "")
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       return r.stdout;
     }
   };
@@ -9089,7 +9728,7 @@ function diffNoIndex2(a, b, opts = {}) {
     absent: [1],
     parse(r, ranArgv) {
       if (r.exitCode !== 0 && (r.stdout === "" || hasErrorLine2(r.stderr))) {
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       }
       return r.stdout;
     }
@@ -9123,7 +9762,7 @@ function diffTreeNumstat2(rev, opts = {}) {
         if (field === "-")
           return null;
         if (!DIGITS2.test(field))
-          throw new CommandFailed(ranArgv, r);
+          throw new CommandFailed3(ranArgv, r);
         return Number(field);
       };
       const out = [];
@@ -9183,7 +9822,7 @@ function cherry2(upstream, head) {
           continue;
         const m = /^([+-]) ([0-9a-f]{40}|[0-9a-f]{64})$/.exec(line);
         if (m === null)
-          throw new CommandFailed(ranArgv, r);
+          throw new CommandFailed3(ranArgv, r);
         out.push({ sha: m[2], equivalent: m[1] === "-" });
       }
       return out;
@@ -9208,7 +9847,7 @@ var FULL_SHA2 = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 function shaReply2(r, ranArgv) {
   const sha = r.stdout.trim();
   if (!FULL_SHA2.test(sha))
-    throw new CommandFailed(ranArgv, r);
+    throw new CommandFailed3(ranArgv, r);
   return sha;
 }
 var OBJECT_TYPES2 = new Set(["blob", "tree", "commit", "tag"]);
@@ -9342,7 +9981,7 @@ function aheadBehind2(base, tip) {
     parse(r, ranArgv) {
       const m = /^(\d+)\s+(\d+)/.exec(r.stdout);
       if (m === null)
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       return { behind: Number(m[1]), ahead: Number(m[2]) };
     }
   };
@@ -9684,7 +10323,7 @@ function push2(remote, refspec, opts = {}) {
     parse(r, ranArgv) {
       const report = parsePushReport2(r.stdout, r.stderr);
       if (r.exitCode !== 0 && !report.refs.some((ref) => ref.flag === "!")) {
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       }
       return report;
     }
@@ -9912,7 +10551,7 @@ function conflictPaths2(stdout) {
 }
 function conflictOrThrow2(argv, r) {
   if (r.stdout.trim() === "")
-    throw new CommandFailed(argv, r);
+    throw new CommandFailed3(argv, r);
   const replayed = rerereReplayed2(r.stderr);
   return {
     status: "conflict",
@@ -10005,7 +10644,7 @@ function mergeTree2(ours, theirs, opts = {}) {
       const fields = r.stdout.split("\x00");
       const tree = fields[0] ?? "";
       if (tree === "")
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       if (r.exitCode === 0)
         return { status: "clean", tree };
       const conflicts = [];
@@ -10161,7 +10800,7 @@ function worktreeId2(id) {
   return id;
 }
 function stateFailure2(argv, message) {
-  throw gitFailureError2(new CommandFailed(argv, { exitCode: 1, stdout: "", stderr: `${message}
+  throw gitFailureError2(new CommandFailed3(argv, { exitCode: 1, stdout: "", stderr: `${message}
 ` }));
 }
 function revertLeftChanges2(error) {
@@ -10198,7 +10837,7 @@ function rollbackFailed2(original, rollback) {
     ...rollback,
     message: `typed-git: revertOnly: ${first}; the rollback failed too: ${failedStep2(rollback)}, so the revert is left in place: restore the files it names (git restore <path>), then run git revert --abort`
   };
-  const thrown = new FailureError(failure);
+  const thrown = new FailureError5(failure);
   thrown.message = describeGitFailure2(failure);
   throw thrown;
 }
@@ -10212,7 +10851,7 @@ function objectFormat2() {
     parse(r, ranArgv) {
       const format = r.stdout.trim();
       if (format !== "sha1" && format !== "sha256")
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       return format;
     }
   };
@@ -10278,7 +10917,7 @@ function revListCount2(opts) {
       const out = r.stdout.trim();
       const n = Number(out);
       if (!DIGITS2.test(out) || !Number.isSafeInteger(n))
-        throw new CommandFailed(ranArgv, r);
+        throw new CommandFailed3(ranArgv, r);
       return n;
     }
   };
@@ -10451,7 +11090,7 @@ function versionVerb2() {
       if (version === null) {
         const first = r.stdout.trim().split(/\r?\n/, 1)[0] ?? "";
         const said = first === "" ? "nothing" : JSON.stringify(first);
-        throw new CommandFailed(ranArgv, {
+        throw new CommandFailed3(ranArgv, {
           ...r,
           stderr: r.stderr.trim() === "" ? `git --version printed ${said}, not a version` : r.stderr
         });
@@ -10462,7 +11101,7 @@ function versionVerb2() {
 }
 var PROBE_TIMEOUT_MS2 = 15000;
 function probeCwd2() {
-  return tmpdir3();
+  return tmpdir4();
 }
 function probeOptions2(env, verb, timeoutMs) {
   return { cwd: probeCwd2(), env: { ...env, ...verb.env }, timeoutMs };
@@ -10549,7 +11188,7 @@ function unsupportedGitFailure2(feature, needs, have, argv) {
 }
 function throwUnsupported2(feature, needs, have, argv) {
   const failure = unsupportedGitFailure2(feature, needs, have, argv);
-  const thrown = new FailureError(failure);
+  const thrown = new FailureError5(failure);
   thrown.message = describeGitFailure2(failure);
   throw thrown;
 }
@@ -10571,7 +11210,7 @@ function versionedVerb2(verb, have, prefix = []) {
 
 // node_modules/@osdlc/ref-lease/node_modules/@osdlc/typed-git/dist/outcome.js
 function triedSync3(client) {
-  return tryMethods(client, thrownGitFailure2);
+  return tryMethods2(client, thrownGitFailure2);
 }
 function fallbackFor2(table, name) {
   const kind = table[name];
@@ -10581,7 +11220,7 @@ function fallbackFor2(table, name) {
   return kind === "empty" ? [] : kind === "null" ? null : false;
 }
 function softSync3(client, table) {
-  return methodFacade(client, (call, name) => {
+  return methodFacade2(client, (call, name) => {
     try {
       return call();
     } catch (error) {
@@ -10724,8 +11363,8 @@ class Git2 {
     this.cwd = cwd;
     this.gitVersionOption = opts.gitVersion;
     this.pinnedVersion = pinnedGitVersion2(opts.gitVersion);
-    this.runner = opts.runner ?? spawnRunner("git", { absolutePathOnly: true });
-    this.bytesRunner = bytesRunnerFor2(opts, () => spawnRunnerBytes("git", { absolutePathOnly: true }));
+    this.runner = opts.runner ?? spawnRunner2("git", { absolutePathOnly: true });
+    this.bytesRunner = bytesRunnerFor2(opts, () => spawnRunnerBytes2("git", { absolutePathOnly: true }));
     this.boundGitDir = opts.gitDir;
     this.workTree = opts.workTree;
     this.env = opts.env;
@@ -10909,7 +11548,7 @@ class Git2 {
       return dirname2(common);
     const configured = this.configGet("core.worktree", opts);
     if (configured !== null)
-      return resolve3(common, configured);
+      return resolve4(common, configured);
     if (this.gitDir(opts) === common)
       return this.topLevel(opts);
     const main = this.worktrees(opts)[0];
@@ -11321,7 +11960,7 @@ class Git2 {
     }
     free.clone(url, dest, { ...opts, quiet: true });
     if (ref !== undefined)
-      this.unboundAt(resolve3(this.cwd, dest)).checkout(ref, opts);
+      this.unboundAt(resolve4(this.cwd, dest)).checkout(ref, opts);
   }
   refreshToRef(ref = "HEAD", opts = {}) {
     try {
@@ -11334,8 +11973,8 @@ class Git2 {
     this.checkout("FETCH_HEAD", { ...opts, force: true });
   }
   cachedCheckout(url, dest, ref, opts = {}) {
-    const dir = resolve3(this.cwd, dest);
-    const existing = existsSync2(join3(dir, ".git"));
+    const dir = resolve4(this.cwd, dest);
+    const existing = existsSync2(join4(dir, ".git"));
     const at = this.unboundAt(dir);
     if (existing)
       at.refreshToRef(ref, opts);
@@ -11345,8 +11984,8 @@ class Git2 {
     return { sha, cloned: !existing };
   }
   worktreeCreate(base, branch, id, opts = {}) {
-    const dir = resolve3(this.cwd, base);
-    const path = join3(dir, worktreeId2(id));
+    const dir = resolve4(this.cwd, base);
+    const path = join4(dir, worktreeId2(id));
     if (existsSync2(path))
       return path;
     mkdirSync2(dir, { recursive: true });
@@ -11357,7 +11996,7 @@ class Git2 {
     return path;
   }
   worktreeIsHealthy(path, opts = {}) {
-    const dir = resolve3(this.cwd, path);
+    const dir = resolve4(this.cwd, path);
     if (!existsSync2(dir))
       return false;
     const at = this.unboundAt(dir);
@@ -11367,7 +12006,7 @@ class Git2 {
     return at.soft.hasHistory(opts);
   }
   worktreeDiscard(path, opts = {}) {
-    if (!existsSync2(resolve3(this.cwd, path)))
+    if (!existsSync2(resolve4(this.cwd, path)))
       return;
     this.worktreeRemove(path, { ...opts, force: true });
   }
@@ -11499,7 +12138,7 @@ function failureResult(failure) {
   };
 }
 function gitFailed(op, what, res, cause) {
-  const stderr = stderrOrError(res);
+  const stderr = stderrOrError2(res);
   return new GitFailed({
     op,
     exitCode: res.exitCode,
@@ -11740,8 +12379,8 @@ function openGit(cwd, runner = spawnRunner("git")) {
   const probe = new Git(cwd, { runner });
   if (probe.soft.gitDir() !== null)
     return { cwd, runner };
-  const dir = join4(tmpdir4(), "review-state-git");
-  if (!existsSync3(join4(dir, "HEAD"))) {
+  const dir = join5(tmpdir5(), "review-state-git");
+  if (!existsSync3(join5(dir, "HEAD"))) {
     try {
       probe.rawChecked(["init", "--bare", "--quiet", dir]);
     } catch (e) {
@@ -12003,7 +12642,7 @@ var timeOf = (x) => Date.parse(x.submitted_at ?? x.created_at ?? "") || 0;
 function stripSignature(text) {
   return text.replace(/<!--[\s\S]*?-->/g, "").replace(/<sub>[\s\S]*?<\/sub>/g, "").trim();
 }
-function firstLine2(text) {
+function firstLine3(text) {
   const line = text.split(`
 `).find((l) => l.trim()) ?? "";
   const plain = line.trim().replace(/^(?:[-*]|\d+\.)\s+/, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]+/g, "").trim().replace(/^[A-Za-z][A-Za-z /-]{0,29}:\s+/, "");
@@ -12031,7 +12670,7 @@ function parseReviewState(input) {
       id: m[1],
       path: c.path ?? null,
       line: c.original_line ?? c.line ?? null,
-      title: firstLine2(stripSignature((c.body ?? "").slice(0, m.index))),
+      title: firstLine3(stripSignature((c.body ?? "").slice(0, m.index))),
       comment: c.html_url ?? null,
       status: "open",
       reason: null,
@@ -12046,7 +12685,7 @@ function parseReviewState(input) {
       const before = stripSignature(body.slice(0, m.index));
       const para = before.split(/\n\s*\n/).at(-1) ?? "";
       const loc = /`?([^\s`:]+\.[A-Za-z0-9]+):(\d+)`?/.exec(para);
-      const title = firstLine2(para).replace(/^`?[^\s`:]+\.[A-Za-z0-9]+:\d+`?\s*[:—–-]*\s*/, "").trim();
+      const title = firstLine3(para).replace(/^`?[^\s`:]+\.[A-Za-z0-9]+:\d+`?\s*[:—–-]*\s*/, "").trim();
       found.set(m[1], {
         id: m[1],
         path: loc ? loc[1] : null,
@@ -12279,7 +12918,7 @@ function staleMsOf(flags) {
 }
 function readText(path, what) {
   try {
-    return readFileSync2(path, "utf8");
+    return readFileSync3(path, "utf8");
   } catch (e) {
     throw new Exit(1, `cannot read ${what} ${path}: ${errText(e)}`);
   }
@@ -12294,7 +12933,7 @@ function readJsonFile(path, what) {
 }
 function readJsonArrays(path, what) {
   try {
-    return parseJsonArrays(readFileSync2(path, "utf8"));
+    return parseJsonArrays(readFileSync3(path, "utf8"));
   } catch (e) {
     throw new Exit(1, `cannot read ${what} ${path}: ${errText(e)}`);
   }
@@ -12370,7 +13009,7 @@ var COMMANDS = {
     });
     if (!flags["out"])
       return result;
-    writeFileSync2(flags["out"], JSON.stringify(result, null, 2) + `
+    writeFileSync3(flags["out"], JSON.stringify(result, null, 2) + `
 `);
     return { written: flags["out"], round: result.round, findings: result.findings.length };
   },
