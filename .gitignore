@@ -1,1 +1,5 @@
 node_modules/
+
+# One person's settings and caches of the osdlc config.
+osdlc/.local/
+osdlc/.cache/
