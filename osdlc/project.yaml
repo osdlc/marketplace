@@ -1,0 +1,23 @@
+# What this project is, and how work is done in it. People, tools and agents read it.
+# The format: https://github.com/osdlc/osdlc/blob/main/packages/conformance/config/SPEC.md
+version: 1
+slug: marketplace
+description: The osdlc plugin marketplace for Claude Code, Codex, Cursor and Pi
+data:
+  corpus:
+    elsewhere:
+      work_item: github
+workflows:
+  # Writes the packs from the releases that plugins.json lists.
+  build:
+    - node scripts/assemble.mjs
+  test:
+    - node --test 'scripts/tests/*.test.mjs'
+  check:
+    - run: test
+    - run: build
+    # The committed packs are what the build writes.
+    - test -z "$(git status --porcelain -- .agents .claude-plugin .cursor-plugin .pi)"
+    - node .github/scripts/validate.mjs
+tools:
+  code-host: github
